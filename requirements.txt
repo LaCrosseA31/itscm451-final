@@ -1,0 +1,27 @@
+# =============================================================================
+# Agentic Context Layer — Python Dependencies
+# =============================================================================
+# Install with: pip install -r requirements.txt
+#
+# PREREQUISITES:
+#   1. Ollama must be installed and running locally (https://ollama.ai)
+#      Run: ollama pull llama3
+#   2. Neo4j must be running locally (https://neo4j.com/download/)
+#      Default: bolt://localhost:7687, user=neo4j, password=password
+#      Load graph_init.cypher into the database before running.
+# =============================================================================
+
+# crewAI — Multi-agent orchestration framework
+crewai>=0.86.0
+
+# crewAI tools extension
+crewai-tools>=0.17.0
+
+# Neo4j Python driver — for CMDB graph queries
+neo4j>=5.26.0
+
+# PyYAML — for parsing rules.yaml
+PyYAML>=6.0.2
+
+# Python-dotenv — for loading environment variables (optional)
+python-dotenv>=1.0.1

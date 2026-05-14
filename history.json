@@ -1,0 +1,118 @@
+{
+  "_metadata": {
+    "description": "Agentic Context Layer - Alert History / Time-Series Log",
+    "purpose": "Mock monitoring data simulating active and resolved alerts on CMDB Configuration Items. Used by the Incident Commander agent to correlate user-reported symptoms with infrastructure health.",
+    "version": "1.0",
+    "provenance": "history.json — Static mock data. All timestamps and alert states are hardcoded for deterministic testing.",
+    "generated_at": "2025-01-15T14:30:00Z"
+  },
+
+  "current_time_reference": "2025-01-15T14:30:00Z",
+
+  "alerts": [
+    {
+      "alert_id": "ALT-20250115-0887",
+      "ci_name": "Oracle_Exadata_Node_04",
+      "ci_id": "CI-ORA-EXA-004",
+      "alert_type": "High CPU Wait Time",
+      "severity": "critical",
+      "status": "ACTIVE",
+      "triggered_at": "2025-01-15T14:26:00Z",
+      "minutes_ago": 4,
+      "threshold_value": "85%",
+      "current_value": "93%",
+      "threshold_operator": ">",
+      "description": "CPU wait time on Oracle Exadata Node 04 has exceeded the 85% threshold. Current value: 93%. This indicates I/O contention on the database storage layer, which directly impacts query response times for dependent applications (including SAP_PRD_DB).",
+      "source_system": "Datadog_APM",
+      "runbook_url": "https://runbooks.internal/oracle-exadata-cpu-wait",
+      "correlated_cis": ["SAP_PRD_DB"],
+      "notes": "This alert was triggered 4 minutes ago and remains ACTIVE. It directly explains timeout symptoms reported by SAP users."
+    },
+    {
+      "alert_id": "ALT-20250115-0842",
+      "ci_name": "Oracle_Exadata_Node_04",
+      "ci_id": "CI-ORA-EXA-004",
+      "alert_type": "Tablespace Usage Warning",
+      "severity": "warning",
+      "status": "RESOLVED",
+      "triggered_at": "2025-01-15T10:15:00Z",
+      "resolved_at": "2025-01-15T11:02:00Z",
+      "minutes_ago": 255,
+      "threshold_value": "80%",
+      "current_value": "72%",
+      "threshold_operator": ">",
+      "description": "Tablespace usage exceeded 80% warning threshold. Auto-extend resolved the condition.",
+      "source_system": "Datadog_APM",
+      "notes": "Resolved — no longer relevant for current triage."
+    },
+    {
+      "alert_id": "ALT-20250114-0791",
+      "ci_name": "SAP_PRD_DB",
+      "ci_id": "CI-SAP-PRD-001",
+      "alert_type": "Connection Pool Exhaustion",
+      "severity": "warning",
+      "status": "RESOLVED",
+      "triggered_at": "2025-01-14T16:45:00Z",
+      "resolved_at": "2025-01-14T17:30:00Z",
+      "minutes_ago": 1260,
+      "description": "SAP connection pool briefly exhausted during peak hours. Resolved after pool size was increased.",
+      "source_system": "SAP_Solution_Manager",
+      "notes": "Resolved — historical context only. May indicate recurring capacity issues."
+    },
+    {
+      "alert_id": "ALT-20250115-0890",
+      "ci_name": "Firewall_DMZ_01",
+      "ci_id": "CI-FW-DMZ-001",
+      "alert_type": "Throughput Degradation",
+      "severity": "low",
+      "status": "ACTIVE",
+      "triggered_at": "2025-01-15T13:00:00Z",
+      "minutes_ago": 90,
+      "description": "Minor throughput degradation on DMZ firewall. Packet inspection latency slightly elevated.",
+      "source_system": "Palo_Alto_Panorama",
+      "notes": "Low severity — unlikely to be root cause for application-level timeouts."
+    },
+    {
+      "alert_id": "ALT-20250115-0895",
+      "ci_name": "SAN_Storage_Cluster_01",
+      "ci_id": "CI-SAN-001",
+      "alert_type": "Disk Latency Warning",
+      "severity": "warning",
+      "status": "RESOLVED",
+      "triggered_at": "2025-01-15T09:30:00Z",
+      "resolved_at": "2025-01-15T10:45:00Z",
+      "minutes_ago": 285,
+      "description": "SAN disk latency exceeded 10ms threshold. Auto-rebalanced across storage pool.",
+      "source_system": "Pure_Storage_Monitor",
+      "notes": "Resolved — disk rebalance completed. May recur under heavy batch loads."
+    },
+    {
+      "alert_id": "ALT-20250115-0901",
+      "ci_name": "NetApp_FileServer_01",
+      "ci_id": "CI-NAS-001",
+      "alert_type": "CIFS Share Slowdown",
+      "severity": "warning",
+      "status": "ACTIVE",
+      "triggered_at": "2025-01-15T14:15:00Z",
+      "minutes_ago": 15,
+      "description": "CIFS file share response time elevated. Affecting department shared drives.",
+      "source_system": "NetApp_ONTAP_Monitor",
+      "notes": "Active warning — not critical but correlates with user reports of slow file access."
+    },
+    {
+      "alert_id": "ALT-20250115-0910",
+      "ci_name": "MS_Teams_Cloud",
+      "ci_id": "CI-TEAMS-001",
+      "alert_type": "Service Health Advisory",
+      "severity": "warning",
+      "status": "ACTIVE",
+      "triggered_at": "2025-01-15T12:00:00Z",
+      "minutes_ago": 150,
+      "description": "Microsoft 365 service health advisory: intermittent Teams connectivity issues in US East region.",
+      "source_system": "M365_Service_Health",
+      "notes": "Microsoft-acknowledged issue. External SaaS — limited internal remediation."
+    }
+  ],
+
+  "_usage_notes": "The Incident Commander agent queries this file to check for ACTIVE alerts on CIs identified in the dependency chain. Only alerts with status='ACTIVE' and severity in ['critical', 'high'] are considered relevant for routing escalation."
+}

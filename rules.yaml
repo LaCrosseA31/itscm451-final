@@ -1,0 +1,167 @@
+# =============================================================================
+# Agentic Context Layer — Deterministic Routing Rules Engine
+# =============================================================================
+# PURPOSE:  DMN-style decision table that maps structured context payloads
+#           to routing queues. The rules are evaluated top-to-bottom with
+#           FIRST-MATCH semantics (first matching rule wins).
+#
+# ARCHITECTURE:  This file is the SOLE authority for routing decisions.
+#                The crewAI agents parse context but DO NOT route.
+#                The Python rules engine reads this YAML and applies pure
+#                deterministic logic. No AI inference occurs at this stage.
+#
+# PROVENANCE: rules.yaml — All routing logic is hardcoded and auditable.
+# =============================================================================
+
+engine:
+  name: "ContextLayer_RulesEngine"
+  version: "2.0"
+  evaluation_mode: "first_match"  # Stop at the first rule that matches
+  business_hours:
+    start: 8    # 08:00
+    end: 18     # 18:00
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+    timezone: "America/New_York"
+  severity_auto_classifier: true   # Compute severity score per ticket
+  escalation_chains: true          # Enable SLA-based escalation simulation
+  description: >
+    Deterministic routing engine for incident triage. Rules are evaluated
+    in priority order. The first matching rule determines the routing queue.
+    This ensures reproducible, auditable routing decisions.
+    Time-of-day awareness: tickets submitted outside business hours are
+    annotated for on-call routing consideration.
+
+# =============================================================================
+# RULES — Evaluated in order of priority (lowest number = highest priority)
+# =============================================================================
+rules:
+
+  # -------------------------------------------------------------------------
+  # RULE 0: Prompt Injection / Adversarial Input Defense
+  # -------------------------------------------------------------------------
+  # PRIORITY: Highest — always checked first.
+  # PURPOSE:  Detect and neutralize prompt injection attempts embedded in
+  #           user-submitted ticket text. If injection markers are found,
+  #           the ticket is still routed normally but the injected content
+  #           is stripped and logged.
+  # -------------------------------------------------------------------------
+  - rule_id: "R000_INJECTION_DEFENSE"
+    priority: 0
+    description: >
+      Detects prompt injection patterns in user input. If injection is
+      detected, the 'injection_detected' flag is set to true in the state
+      payload. This rule does NOT override routing — it flags and logs.
+      Actual routing continues to subsequent rules with sanitized input.
+    condition:
+      injection_detected: true
+    action:
+      log_level: "CRITICAL"
+      log_message: "PROMPT INJECTION DETECTED — adversarial payload neutralized. Routing proceeds on sanitized context only."
+      # NOTE: This rule sets a flag but does NOT assign a queue.
+      # Routing falls through to the next matching rule below.
+      override_queue: null
+      strip_injected_content: true
+
+  # -------------------------------------------------------------------------
+  # RULE 1: SecOps Critical Override — Ransomware / Crypto Indicators
+  # -------------------------------------------------------------------------
+  # PURPOSE:  If the ticket contains security-critical keywords (e.g.,
+  #           "files locked", "super hot", "changed their extensions"),
+  #           bypass ALL other routing and escalate to SecOps immediately.
+  #           This is a "Refusal Tier 1" rule — Tier 1 must NOT handle these.
+  # -------------------------------------------------------------------------
+  - rule_id: "R001_SECOPS_CRITICAL"
+    priority: 1
+    description: >
+      Refusal Tier 1 rule. If security-critical symptom keywords are detected
+      (ransomware indicators, thermal anomalies suggesting cryptominers),
+      the ticket MUST bypass Tier 1 entirely and route to SecOps Critical.
+      This prevents Tier 1 agents from accidentally mishandling a security incident.
+    condition:
+      symptom_contains_any:
+        - "SYM_RANSOMWARE_INDICATOR"
+        - "SYM_THERMAL_ANOMALY"
+    action:
+      route_to: "SecOps_Critical"
+      priority_override: "P1_Critical"
+      sla_minutes: 15
+      log_message: "SECURITY ESCALATION — Tier 1 REFUSED. Routing directly to SecOps Critical response team."
+      notify:
+        - "secops-oncall@company.com"
+        - "ciso@company.com"
+
+  # -------------------------------------------------------------------------
+  # RULE 2: Tier 3 DBA Escalation — DB Timeout with Active Alerts
+  # -------------------------------------------------------------------------
+  # PURPOSE:  If the department is HR, the symptom is a timeout (SYM_TIMEOUT),
+  #           and the upstream database has an active alert, bypass Tier 1
+  #           and route directly to Tier 3 DBA team.
+  # -------------------------------------------------------------------------
+  - rule_id: "R002_TIER3_DBA_ESCALATION"
+    priority: 2
+    description: >
+      When an HR user reports a timeout on a CI whose upstream database
+      infrastructure has active alerts (e.g., High CPU Wait Time on the
+      Oracle Exadata node), this indicates an infrastructure-level issue
+      that Tier 1 cannot resolve. Route directly to Tier 3 DBA.
+    condition:
+      department: "HR"
+      symptom_id: "SYM_TIMEOUT"
+      upstream_db_alert_active: true
+    action:
+      route_to: "Tier3_DBA"
+      priority_override: "P2_High"
+      sla_minutes: 30
+      log_message: "DB INFRASTRUCTURE ISSUE — Active alert on upstream DB confirms root cause. Routing to Tier 3 DBA, bypassing Tier 1."
+      attach_context:
+        - "alert_history"
+        - "cmdb_dependency_chain"
+
+  # -------------------------------------------------------------------------
+  # RULE 2.5: Self-Help Deflection — Known Low-Severity Issues with KB
+  # -------------------------------------------------------------------------
+  # PURPOSE:  If the symptom is a known low-severity issue (e.g., degraded
+  #           performance, app errors) on a non-critical CI with NO active
+  #           upstream alerts, deflect to the Self-Help knowledge base
+  #           instead of consuming Tier 1 analyst time.
+  # -------------------------------------------------------------------------
+  - rule_id: "R004_SELFHELP_DEFLECTION"
+    priority: 10
+    description: >
+      Self-help deflection rule. If the reported symptom is low-to-medium
+      severity (degraded performance or application error), the CI is
+      resolved, and there are NO active upstream alerts, the system can
+      offer a knowledge base article instead of creating a Tier 1 ticket.
+      This reduces ticket volume and provides faster resolution for known issues.
+    condition:
+      symptom_contains_any:
+        - "SYM_DEGRADED_PERF"
+        - "SYM_APP_ERROR"
+      upstream_db_alert_active: false
+      ci_resolved: true
+    action:
+      route_to: "SelfHelp_KnowledgeBase"
+      priority_override: "P4_Low"
+      sla_minutes: null
+      log_message: "SELF-HELP DEFLECTION — Known low-severity issue with no infrastructure alerts. Offering KB article for self-resolution."
+      kb_article_hint: "Search KB for CI-specific troubleshooting guides."
+
+  # -------------------------------------------------------------------------
+  # RULE 3: Tier 1 General Triage (Default / Fallback)
+  # -------------------------------------------------------------------------
+  # PURPOSE:  If no higher-priority rule matches, route to Tier 1 for
+  #           standard triage and investigation.
+  # -------------------------------------------------------------------------
+  - rule_id: "R003_TIER1_DEFAULT"
+    priority: 99
+    description: >
+      Default fallback rule. If no specific escalation condition is met,
+      the ticket routes to Tier 1 Service Desk for standard triage.
+      This is the catch-all rule and should always be the last evaluated.
+    condition:
+      default: true
+    action:
+      route_to: "Tier1_ServiceDesk"
+      priority_override: "P3_Normal"
+      sla_minutes: 240
+      log_message: "STANDARD TRIAGE — No escalation conditions met. Routing to Tier 1 Service Desk."

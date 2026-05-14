@@ -1,0 +1,232 @@
+{
+  "_metadata": {
+    "description": "Agentic Context Layer - Meaning Dictionary",
+    "purpose": "Maps user slang/colloquial terms to canonical CMDB Configuration Items (CIs) and defines recognized symptom keywords.",
+    "version": "1.0",
+    "provenance": "meaning.json — Static lookup table. No AI inference. All mappings are hardcoded and deterministic."
+  },
+
+  "slang_to_cmdb": {
+    "SAP dashboard": {
+      "cmdb_ci": "SAP_PRD_DB",
+      "ci_type": "Application_Database",
+      "description": "SAP Production Database — the backend data store that powers all SAP GUI and web dashboard interfaces.",
+      "notes": "Users commonly refer to the SAP web portal or Fiori launchpad as 'SAP dashboard'. The actual CI is the production database instance."
+    },
+    "SAP": {
+      "cmdb_ci": "SAP_PRD_DB",
+      "ci_type": "Application_Database",
+      "description": "Generic reference to SAP — maps to the SAP Production Database CI.",
+      "notes": "Bare 'SAP' references without further qualification default to the production database."
+    },
+    "payroll system": {
+      "cmdb_ci": "SAP_PRD_DB",
+      "ci_type": "Application_Database",
+      "description": "HR payroll processing runs on SAP Production Database.",
+      "notes": "Payroll-specific queries are a subset of SAP_PRD_DB workloads."
+    },
+    "email": {
+      "cmdb_ci": "Exchange_Online_365",
+      "ci_type": "Cloud_Service",
+      "description": "Microsoft Exchange Online — corporate email service.",
+      "notes": "Users say 'email' or 'Outlook' interchangeably."
+    },
+    "Outlook": {
+      "cmdb_ci": "Exchange_Online_365",
+      "ci_type": "Cloud_Service",
+      "description": "Microsoft Outlook client — connects to Exchange Online.",
+      "notes": "Outlook is the email client; the backend CI is Exchange_Online_365."
+    },
+    "Teams": {
+      "cmdb_ci": "MS_Teams_Cloud",
+      "ci_type": "Cloud_Service",
+      "description": "Microsoft Teams — collaboration and video conferencing platform.",
+      "notes": "Teams issues may stem from network, Azure AD, or endpoint problems."
+    },
+    "Zoom": {
+      "cmdb_ci": "Zoom_Cloud_Service",
+      "ci_type": "Cloud_Service",
+      "description": "Zoom Video Communications — external SaaS conferencing.",
+      "notes": "Zoom is a third-party SaaS; limited internal CMDB control."
+    },
+    "VPN": {
+      "cmdb_ci": "GlobalProtect_VPN_Gateway",
+      "ci_type": "Network_Appliance",
+      "description": "Palo Alto GlobalProtect VPN concentrator.",
+      "notes": "Remote access issues often traced to VPN gateway health."
+    },
+    "the portal": {
+      "cmdb_ci": "Corp_Intranet_Portal",
+      "ci_type": "Web_Application",
+      "description": "Corporate intranet self-service portal.",
+      "notes": "Users refer to the company intranet as 'the portal'."
+    },
+    "the app": {
+      "cmdb_ci": "Mobile_App_Gateway",
+      "ci_type": "Mobile_Application",
+      "description": "Corporate mobile application gateway.",
+      "notes": "Generic mobile app reference — requires clarification for specific CI."
+    },
+    "printer": {
+      "cmdb_ci": "Network_Print_Service",
+      "ci_type": "Print_Infrastructure",
+      "description": "Shared network print service (print server + printer fleet).",
+      "notes": "Print issues may be local (driver) or networked (print server)."
+    },
+    "shared drive": {
+      "cmdb_ci": "NetApp_FileServer_01",
+      "ci_type": "Storage_Infrastructure",
+      "description": "NetApp file server hosting department shared drives.",
+      "notes": "File access issues may indicate storage, permissions, or ransomware."
+    },
+    "Wi-Fi": {
+      "cmdb_ci": "Wireless_LAN_Controller",
+      "ci_type": "Network_Appliance",
+      "description": "Cisco Wireless LAN Controller managing office Wi-Fi.",
+      "notes": "Wi-Fi issues traced to controller, AP, or DHCP."
+    },
+    "database": {
+      "cmdb_ci": "SAP_PRD_DB",
+      "ci_type": "Application_Database",
+      "description": "Generic database reference — defaults to SAP Production DB.",
+      "notes": "Without further context, 'database' maps to the primary production DB."
+    },
+    "finance system": {
+      "cmdb_ci": "Finance_ERP_Module",
+      "ci_type": "Application_Database",
+      "description": "Finance ERP module — runs on the corporate ERP platform.",
+      "notes": "Finance department's primary application for reporting and GL."
+    },
+    "my computer": {
+      "cmdb_ci": "GENERIC_ENDPOINT",
+      "ci_type": "Workstation",
+      "description": "Generic endpoint — requires asset tag lookup for specific CI resolution.",
+      "notes": "Ambiguous reference; context extractor should flag for further triage."
+    },
+    "my laptop": {
+      "cmdb_ci": "GENERIC_ENDPOINT",
+      "ci_type": "Workstation",
+      "description": "Generic laptop endpoint — same as 'my computer'.",
+      "notes": "Ambiguous reference; asset tag needed."
+    },
+    "my machine": {
+      "cmdb_ci": "GENERIC_ENDPOINT",
+      "ci_type": "Workstation",
+      "description": "Generic machine reference — same as 'my computer'.",
+      "notes": "Colloquial synonym for personal workstation."
+    }
+  },
+
+  "symptom_keywords": {
+    "timing out": {
+      "symptom_id": "SYM_TIMEOUT",
+      "category": "performance",
+      "severity_hint": "high",
+      "description": "Application or service is not responding within expected time thresholds."
+    },
+    "spinning wheel": {
+      "symptom_id": "SYM_TIMEOUT",
+      "category": "performance",
+      "severity_hint": "high",
+      "description": "Visual indicator of a timeout or hung process — maps to the same timeout symptom."
+    },
+    "not responding": {
+      "symptom_id": "SYM_TIMEOUT",
+      "category": "performance",
+      "severity_hint": "high",
+      "description": "Application has stopped responding — treated as a timeout condition."
+    },
+    "frozen": {
+      "symptom_id": "SYM_TIMEOUT",
+      "category": "performance",
+      "severity_hint": "high",
+      "description": "UI is frozen / unresponsive — variant of timeout."
+    },
+    "slow": {
+      "symptom_id": "SYM_DEGRADED_PERF",
+      "category": "performance",
+      "severity_hint": "medium",
+      "description": "General performance degradation, not necessarily a full timeout."
+    },
+    "takes a long time": {
+      "symptom_id": "SYM_DEGRADED_PERF",
+      "category": "performance",
+      "severity_hint": "medium",
+      "description": "Subjective slowness — maps to degraded performance."
+    },
+    "error": {
+      "symptom_id": "SYM_APP_ERROR",
+      "category": "application_fault",
+      "severity_hint": "medium",
+      "description": "User reports an explicit error message or dialog."
+    },
+    "error message": {
+      "symptom_id": "SYM_APP_ERROR",
+      "category": "application_fault",
+      "severity_hint": "medium",
+      "description": "Explicit error message displayed to user."
+    },
+    "crash": {
+      "symptom_id": "SYM_CRASH",
+      "category": "application_fault",
+      "severity_hint": "critical",
+      "description": "Application terminates unexpectedly."
+    },
+    "blue screen": {
+      "symptom_id": "SYM_BSOD",
+      "category": "system_fault",
+      "severity_hint": "critical",
+      "description": "Blue Screen of Death — indicates kernel-level crash or hardware failure."
+    },
+    "won't start": {
+      "symptom_id": "SYM_BOOT_FAILURE",
+      "category": "system_fault",
+      "severity_hint": "high",
+      "description": "System or application will not start — possible corruption or hardware issue."
+    },
+    "cannot connect": {
+      "symptom_id": "SYM_CONNECTIVITY",
+      "category": "network",
+      "severity_hint": "high",
+      "description": "User unable to establish a network connection to a service."
+    },
+    "no internet": {
+      "symptom_id": "SYM_CONNECTIVITY",
+      "category": "network",
+      "severity_hint": "high",
+      "description": "Complete loss of internet connectivity."
+    },
+    "files locked": {
+      "symptom_id": "SYM_RANSOMWARE_INDICATOR",
+      "category": "security",
+      "severity_hint": "critical",
+      "description": "Potential ransomware indicator — files inaccessible or encrypted."
+    },
+    "super hot": {
+      "symptom_id": "SYM_THERMAL_ANOMALY",
+      "category": "security",
+      "severity_hint": "critical",
+      "description": "Hardware thermal anomaly — could indicate cryptominer or compromised endpoint."
+    },
+    "changed their extensions": {
+      "symptom_id": "SYM_RANSOMWARE_INDICATOR",
+      "category": "security",
+      "severity_hint": "critical",
+      "description": "File extension modification is a classic ransomware behavior indicator."
+    },
+    "suspicious email": {
+      "symptom_id": "SYM_PHISHING_INDICATOR",
+      "category": "security",
+      "severity_hint": "high",
+      "description": "User reports receiving a suspicious or potentially phishing email."
+    },
+    "password not working": {
+      "symptom_id": "SYM_AUTH_FAILURE",
+      "category": "access",
+      "severity_hint": "medium",
+      "description": "Authentication failure — could be expired credentials, lockout, or compromise."
+    }
+  },
+
+  "_usage_notes": "The Context Extractor agent reads this file to translate user language into structured CMDB identifiers and symptom codes. No AI judgment is applied — this is a pure dictionary lookup. If a term is not found, the system flags it as UNRESOLVED for manual triage."
+}
